@@ -46,3 +46,8 @@ client configuration, including its API key, is visible in the built site;
 restrict the key where appropriate and enforce Firebase security rules.
 The local `npm run deploy` command publishes a branch and does not deploy when
 Pages is configured to use GitHub Actions.
+
+The dependency override for `@grpc/grpc-js` replaces the vulnerable version
+required by Firebase's unused Firestore package. Revisit it when Firebase updates
+that dependency. npm 12 also pins SQLite's native install-script approval to
+the current version; review and renew the approval when upgrading SQLite.

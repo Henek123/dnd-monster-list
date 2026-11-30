@@ -4,12 +4,12 @@
   "version": "0.1.0",
   "private": true,
   "dependencies": {
-    "firebase": "^9.21.0",
+    "firebase": "^13.4.0",
     "lucide-react": "^1.84.0",
     "react": "^19.3.1",
     "react-collapse": "^5.1.1",
     "react-dom": "^19.3.1",
-    "sqlite3": "^5.1.6"
+    "sqlite3": "^6.0.1"
   },
   "scripts": {
     "predeploy": "npm run build",
@@ -29,7 +29,15 @@
     "vite": "^8.4.0",
     "vitest": "^5.1.2"
   },
+  "overrides": {
+    "@firebase/firestore": {
+      "@grpc/grpc-js": "^1.14.7"
+    }
+  },
   "engines": {
     "node": "^22.22.2 || ^24.15.0 || >=26.0.0"
+  },
+  "allowScripts": {
+    "sqlite3@6.0.1": true
   }
 }
