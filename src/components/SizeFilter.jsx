@@ -1,27 +1,27 @@
 export default function SizeFilter(props) {
-  const currentSize = props.monsterSize;
-
-  const sizesOfMonsters = ['All sizes', 'Tiny', 'Small', 'Medium', 'Large', 'Huge', 'Gargantuan'];
+  const sizesOfMonsters = ['Tiny', 'Small', 'Medium', 'Large', 'Huge', 'Gargantuan'];
   
   //mapping list of monster sizes
   const list = sizesOfMonsters.map(size => (
     <span 
-      className={`wrapper${currentSize === size.toLowerCase() ? ' active' : ''}`}
+      className={`wrapper${props.monsterSizes.includes(size.toLowerCase()) ? ' active' : ''}`}
       key={size}
     >
       <label htmlFor={size}>{size}</label>
       <input 
         id={size} 
         name='size of monster' 
-        type='radio' 
+        type='checkbox'
         onChange={handleChange}
-        checked={currentSize === size.toLowerCase()}
+        checked={props.monsterSizes.includes(size.toLowerCase())}
       />
     </span>
   ));
   
   function handleChange(event){
-    props.setMonsterSize(event.target.id.toLowerCase())
+    const size = event.target.id.toLowerCase();
+    const checked = event.target.checked;
+    props.setMonsterSizes(previous => checked ? [...previous, size] : previous.filter(item => item !== size));
   };
 
   return (

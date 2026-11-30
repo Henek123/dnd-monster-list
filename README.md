@@ -26,8 +26,11 @@ the browser for 24 hours. If a request fails, cached data remains visible where
 available, and the page offers a retry.
 
 Use the filter panel to narrow results by challenge rating, size, or type.
-Results can be searched and sorted by name or challenge rating. The header's
-theme control switches between light and dark mode and remembers your choice.
+The challenge-rating sliders set the inclusive minimum and maximum.
+Select multiple sizes and types; a monster is shown if it matches any selected
+size, type, or active challenge-rating range. Search narrows those results,
+which can be sorted by name or challenge rating. The header's theme control
+switches between light and dark mode and remembers your choice.
 
 ## GitHub Pages deployment
 

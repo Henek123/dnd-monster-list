@@ -14,8 +14,8 @@ export default function Main() {
     currentLowerLimit: 0,
     currentUpperLimit: 30,
   })
-  const [monsterType, setMonsterType] = React.useState('all types')
-  const [monsterSize, setMonsterSize] = React.useState('all sizes')
+  const [monsterTypes, setMonsterTypes] = React.useState([])
+  const [monsterSizes, setMonsterSizes] = React.useState([])
   const [sortOption, setSortOption] = React.useState('name-asc')
   const [filtersVisible, setFiltersVisible] = React.useState(
     () => !window.matchMedia || !window.matchMedia('(max-width: 760px)').matches
@@ -50,14 +50,19 @@ export default function Main() {
     return () => window.removeEventListener('keydown', handleKeyDown)
   }, [filtersVisible])
 
+  const crFilterActive = crLimits.currentLowerLimit !== 0 || crLimits.currentUpperLimit !== 30
+  const filterCount = Number(crFilterActive) +
+    Number(monsterTypes.length > 0) + Number(monsterSizes.length > 0)
+
   const visibleMonsters = monsterList
     .map(item => monsters[item.index])
     .filter(monster => monster &&
       monster.name.toLowerCase().includes(searchBarInput) &&
-      monster.challenge_rating >= crLimits.currentLowerLimit &&
-      monster.challenge_rating <= crLimits.currentUpperLimit &&
-      (monsterType === 'all types' || monster.type === monsterType) &&
-      (monsterSize === 'all sizes' || monster.size.toLowerCase() === monsterSize))
+      (filterCount === 0 ||
+        (crFilterActive && monster.challenge_rating >= crLimits.currentLowerLimit &&
+          monster.challenge_rating <= crLimits.currentUpperLimit) ||
+        monsterTypes.includes(monster.type) ||
+        monsterSizes.includes(monster.size.toLowerCase())))
     .sort((a, b) => {
       switch (sortOption) {
         case 'name-desc': return b.name.localeCompare(a.name)
@@ -72,9 +77,6 @@ export default function Main() {
         monster={monster}
       />
     ))
-  const filterCount = Number(crLimits.currentLowerLimit !== 0 || crLimits.currentUpperLimit !== 30) +
-    Number(monsterType !== 'all types') + Number(monsterSize !== 'all sizes')
-
   return (
     <main className={`main${filtersVisible ? '' : ' filters-collapsed'}`}>
       <div className='monster-controls'>
@@ -98,10 +100,10 @@ export default function Main() {
         <Filters
           crLimits={crLimits}
           setCrLimits={setCrLimits}
-          monsterType={monsterType}
-          setMonsterType={setMonsterType}
-          monsterSize={monsterSize}
-          setMonsterSize={setMonsterSize}
+          monsterTypes={monsterTypes}
+          setMonsterTypes={setMonsterTypes}
+          monsterSizes={monsterSizes}
+          setMonsterSizes={setMonsterSizes}
           onClose={closeFilters}
         />
       </aside>

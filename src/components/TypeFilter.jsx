@@ -1,28 +1,28 @@
 export default function TypeFilter(props) {
-  const currentType = props.monsterType;
-
-  const typesOfMonsters = ['All types', 'Aberration', 'Beast', 'Celestial', 'Construct', 'Dragon',
+  const typesOfMonsters = ['Aberration', 'Beast', 'Celestial', 'Construct', 'Dragon',
    'Elemental', 'Fey', 'Fiend', 'Giant', 'Humanoid', 'Monstrosity', 'Ooze', 'Plant', 'Undead'];
   
   //mapping list of monster types
   const list = typesOfMonsters.map(type => (
     <span 
-      className={`wrapper${currentType === type.toLowerCase() ? ' active' : ''}`}
+      className={`wrapper${props.monsterTypes.includes(type.toLowerCase()) ? ' active' : ''}`}
       key={type}
     >
       <label htmlFor={type}>{type}</label>
       <input 
         id={type} 
         name='type of monster' 
-        type='radio' 
+        type='checkbox'
         onChange={handleChange}
-        checked={currentType === type.toLowerCase()}
+        checked={props.monsterTypes.includes(type.toLowerCase())}
       />
     </span>
   ));
   
   function handleChange(event){
-    props.setMonsterType(event.target.id.toLowerCase())
+    const type = event.target.id.toLowerCase();
+    const checked = event.target.checked;
+    props.setMonsterTypes(previous => checked ? [...previous, type] : previous.filter(item => item !== type));
   };
 
   return (

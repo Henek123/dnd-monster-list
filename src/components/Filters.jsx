@@ -8,8 +8,8 @@ import './styles/Filters.css'
 export default function Filters(props) {
   function resetFilters() {
     props.setCrLimits({ currentLowerLimit: 0, currentUpperLimit: 30 });
-    props.setMonsterSize('all sizes');
-    props.setMonsterType('all types');
+    props.setMonsterSizes([]);
+    props.setMonsterTypes([]);
   }
 
   return (
@@ -22,8 +22,8 @@ export default function Filters(props) {
         </div>
       </div>
       <CrFilter crLimits={props.crLimits} setCrLimits={props.setCrLimits}/>
-      <SizeFilter monsterSize={props.monsterSize} setMonsterSize={props.setMonsterSize} />
-      <TypeFilter monsterType={props.monsterType} setMonsterType={props.setMonsterType} />
+      <SizeFilter monsterSizes={props.monsterSizes} setMonsterSizes={props.setMonsterSizes} />
+      <TypeFilter monsterTypes={props.monsterTypes} setMonsterTypes={props.setMonsterTypes} />
     </section>
   )
 }

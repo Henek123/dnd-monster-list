@@ -1,47 +1,36 @@
-export default function CrFilter(props) {
-  const upperLimit = 30;
-  const lowerLimit = 0;
-  const crLimitInput = props.crLimits;
-
-  function handleChange(event){
-    const name = event.target.name;
-    const value = event.target.value;
-    if(name === 'currentLowerLimit' && value < 0) event.target.value = 0;
-    if(name === 'currentUpperLimit' && value > 30) event.target.value = 30;
-    props.setCrLimits(prevState => ({
-      ...prevState,
-      [name]: Number(value),
-    }))
+export default function CrFilter({ crLimits, setCrLimits }) {
+  function handleChange(event) {
+    const { name, value } = event.target;
+    setCrLimits(previous => ({ ...previous, [name]: Number(value) }));
   }
 
-  function displayOptions(min, max){
-    let arr =[];
-    for(let i = min; i <= max; i++){
-      arr.push(<option key={i} value={i}>{i}</option>)
-    }
-    return arr;
-  }
   return (
     <div className='cr-filter'>
       <p>Challenge Rating:</p>
-      <label htmlFor='currentLowerLimit'>From </label>
-      <select 
-        id='currentLowerLimit'
-        name='currentLowerLimit' 
-        onChange={handleChange} 
-        value={crLimitInput.currentLowerLimit}
-      >
-        {displayOptions(lowerLimit, crLimitInput.currentUpperLimit)}
-      </select>
-      <label htmlFor='currentUpperLimit'>To </label>
-      <select 
-        id='currentUpperLimit'
-        name='currentUpperLimit' 
-        onChange={handleChange} 
-        value={crLimitInput.currentUpperLimit}
-      >
-        {displayOptions(crLimitInput.currentLowerLimit, upperLimit)}
-      </select>
+      <div className='cr-slider'>
+        <label htmlFor='currentLowerLimit'>From: {crLimits.currentLowerLimit}</label>
+        <input
+          id='currentLowerLimit'
+          name='currentLowerLimit'
+          type='range'
+          min='0'
+          max={crLimits.currentUpperLimit}
+          step='1'
+          value={crLimits.currentLowerLimit}
+          onChange={handleChange}
+        />
+        <label htmlFor='currentUpperLimit'>To: {crLimits.currentUpperLimit}</label>
+        <input
+          id='currentUpperLimit'
+          name='currentUpperLimit'
+          type='range'
+          min={crLimits.currentLowerLimit}
+          max='30'
+          step='1'
+          value={crLimits.currentUpperLimit}
+          onChange={handleChange}
+        />
+      </div>
     </div>
-  )
+  );
 }
