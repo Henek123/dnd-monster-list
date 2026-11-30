@@ -21,6 +21,14 @@ in the browser bundle and must not contain secrets.
 The production build uses `/dnd-monster-list/` as its base path for GitHub
 Pages. Update `base` in `vite.config.mjs` if deploying under a different path.
 
+Monster data is loaded progressively from the D&D 5e REST API and cached in
+the browser for 24 hours. If a request fails, cached data remains visible where
+available, and the page offers a retry.
+
+Use the filter panel to narrow results by challenge rating, size, or type.
+Results can be searched and sorted by name or challenge rating. The header's
+theme control switches between light and dark mode and remembers your choice.
+
 ## GitHub Pages deployment
 
 1. In GitHub, open **Settings > Secrets and variables > Actions** and add

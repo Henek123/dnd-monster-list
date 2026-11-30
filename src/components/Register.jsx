@@ -43,23 +43,26 @@ export default function Register(props) {
 
   return (
     <>
-      <button className="close-btn"  onClick={() => props.setShowLogInModal(false)}>X</button>
       <form onSubmit={(event) => handleRegister(event)}>
-        <label htmlFor="e-mail">Your e-mail</label>
+        <label htmlFor="e-mail">Email</label>
         <input 
+          id="e-mail"
           type="email"
           name="email"
-          placeholder="e-mail"
+          placeholder="you@example.com"
+          autoComplete="email"
           onChange={handleChange}
           value={user.email}
         />
         <label htmlFor="password">Password</label>
         <input
+          id="password"
           minLength="6"
           required 
           type="password"
           name="password"
-          placeholder="password"
+          placeholder="At least 6 characters"
+          autoComplete="new-password"
           onChange={handleChange}
           value={user.password}
         />
@@ -69,7 +72,8 @@ export default function Register(props) {
           required
           type="password"
           name="confirmPassword"
-          placeholder="confirm password"
+          placeholder="Confirm your password"
+          autoComplete="new-password"
           onChange={handleChange}
           value={user.confirmPassword}
         />

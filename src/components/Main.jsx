@@ -1,98 +1,124 @@
 import React from 'react'
 import MonsterCard from './MonsterCard'
 import Filters from './Filters'
-import './styles/Main.css'
-import LoadingScreen from './LoadingScreen'
+import SearchBar from './SearchBar'
 import Calculator from './Calculator'
+import { ChevronRight, SlidersHorizontal } from 'lucide-react'
+import useMonsters from '../hooks/useMonsters'
+import './styles/Main.css'
 
 export default function Main() {
-
-  const [monsterList, setMonsterList] = React.useState([]);
-  const [filteredMonsterList, setFilteredMonsterList] = React.useState([])
-  const [isExpired, setIsExpired] = React.useState(false);
-  const [searchBarInput, setSearchBarInput] = React.useState('');
-  const [loadedMonsters, setLoadedMonsters] = React.useState(0);
+  const { monsterList, monsters, loadingList, completed, failures, listError, retryLoading } = useMonsters()
+  const [searchBarInput, setSearchBarInput] = React.useState('')
   const [crLimits, setCrLimits] = React.useState({
     currentLowerLimit: 0,
     currentUpperLimit: 30,
-  });
-  const [monsterType, setMonsterType] = React.useState('All types')
-  const [monsterSize, setMonsterSize] = React.useState('All sizes')
-  const [listLength, setListLength] = React.useState(0)
+  })
+  const [monsterType, setMonsterType] = React.useState('all types')
+  const [monsterSize, setMonsterSize] = React.useState('all sizes')
+  const [sortOption, setSortOption] = React.useState('name-asc')
+  const [filtersVisible, setFiltersVisible] = React.useState(
+    () => !window.matchMedia || !window.matchMedia('(max-width: 760px)').matches
+  )
+  const filterToggleRef = React.useRef(null)
 
   React.useEffect(() => {
-    fetch(`https://www.dnd5eapi.co/api/monsters/`)
-          .then(response => (response.json()))
-          .then(data => {
-            setMonsterList(data.results)
-            setFilteredMonsterList(data.results)
-          })
-    if(localStorage.getItem('!expiration date monsters') === null){
-      setIsExpired(true);
-      setExpirationDate()
+    if (!window.matchMedia) return undefined
+    const mobile = window.matchMedia('(max-width: 760px)')
+    const handleChange = event => {
+      if (event.matches) setFiltersVisible(false)
     }
+    if (mobile.addEventListener) {
+      mobile.addEventListener('change', handleChange)
+      return () => mobile.removeEventListener('change', handleChange)
+    }
+    mobile.addListener(handleChange)
+    return () => mobile.removeListener(handleChange)
   }, [])
-  const list = filteredMonsterList.map(monster => (
-    <MonsterCard
-      key={monster.index} 
-      index={monster.index} 
-      isExpired={isExpired}
-      addToLoadedMonsters={addToLoadedMonsters}
-      crLimits={crLimits}
-      monsterType={monsterType}
-      monsterSize={monsterSize}
-    />
-  ))
 
-  function addToLoadedMonsters(){
-    setLoadedMonsters(prevState => prevState + 1);
+  function closeFilters() {
+    setFiltersVisible(false)
+    filterToggleRef.current?.focus()
   }
 
-  //setting expiration date
-  function setExpirationDate(){
-    const expirationDate = new Date().getTime() + 1000 * 60 * 60 * 24 * 30;
-    localStorage.setItem('!expiration date monsters', JSON.stringify(expirationDate))
-  }
-
-  //getting date
-  function getCurrentDate(){
-    const currentDate = new Date().getTime()
-    return currentDate
-  }
-
-  //checking if localStorage is expired
   React.useEffect(() => {
-    let expirationDate = Number(localStorage.getItem('!expiration date monsters'))
-    let currentDate = getCurrentDate();
-    if(expirationDate === null || expirationDate <= currentDate){
-      setIsExpired(true);
-      setExpirationDate();
+    if (!filtersVisible) return undefined
+    function handleKeyDown(event) {
+      if (event.key === 'Escape') closeFilters()
     }
-  }, [])
-  console.log(list)
-  //searching by monster name
-  React.useEffect(() => {
-    if(searchBarInput !== ''){
-      const filteredMonsters = monsterList.filter(monster => {
-        return monster.name.toLowerCase().includes(searchBarInput)
-      })
-      setFilteredMonsterList(filteredMonsters);
-    } else{
-      setFilteredMonsterList(monsterList);
-    }
-  }, [searchBarInput])
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [filtersVisible])
+
+  const visibleMonsters = monsterList
+    .map(item => monsters[item.index])
+    .filter(monster => monster &&
+      monster.name.toLowerCase().includes(searchBarInput) &&
+      monster.challenge_rating >= crLimits.currentLowerLimit &&
+      monster.challenge_rating <= crLimits.currentUpperLimit &&
+      (monsterType === 'all types' || monster.type === monsterType) &&
+      (monsterSize === 'all sizes' || monster.size.toLowerCase() === monsterSize))
+    .sort((a, b) => {
+      switch (sortOption) {
+        case 'name-desc': return b.name.localeCompare(a.name)
+        case 'cr-asc': return a.challenge_rating - b.challenge_rating || a.name.localeCompare(b.name)
+        case 'cr-desc': return b.challenge_rating - a.challenge_rating || a.name.localeCompare(b.name)
+        default: return a.name.localeCompare(b.name)
+      }
+    })
+  const list = visibleMonsters.map(monster => (
+      <MonsterCard
+        key={monster.index}
+        monster={monster}
+      />
+    ))
+  const filterCount = Number(crLimits.currentLowerLimit !== 0 || crLimits.currentUpperLimit !== 30) +
+    Number(monsterType !== 'all types') + Number(monsterSize !== 'all sizes')
 
   return (
-    <section className='main'>
-      {(loadedMonsters < monsterList.length && isExpired) && <LoadingScreen />}
-      <Filters 
-        setSearchBarInput={setSearchBarInput}
-        setCrLimits={setCrLimits}
-        setMonsterType={setMonsterType}
-        setMonsterSize={setMonsterSize}
-      />
+    <main className={`main${filtersVisible ? '' : ' filters-collapsed'}`}>
+      <div className='monster-controls'>
+        <div className='filters-header'>
+          <button ref={filterToggleRef} type='button' className='filter-toggle'
+            aria-label={filtersVisible ? 'Hide filters' : 'Show filters'}
+            aria-expanded={filtersVisible} aria-controls='monster-filters'
+            onClick={() => setFiltersVisible(visible => !visible)}>
+            <SlidersHorizontal aria-hidden='true' />
+            <span>Filters</span>
+            <ChevronRight className={`filter-expander${filtersVisible ? '' : ' is-expanded'}`} aria-hidden='true' />
+          </button>
+          <p className='filter-count'>{filterCount} Active</p>
+        </div>
+        <SearchBar setSearchBarInput={setSearchBarInput} monsterCount={visibleMonsters.length}
+          sortOption={sortOption} setSortOption={setSortOption} />
+      </div>
+      {filtersVisible && <div className='filter-overlay' onClick={closeFilters} />}
+      <aside id='monster-filters' className={`filter-sidebar${filtersVisible ? ' filter-visible' : ''}`}
+        aria-label='Monster filters' hidden={!filtersVisible}>
+        <Filters
+          crLimits={crLimits}
+          setCrLimits={setCrLimits}
+          monsterType={monsterType}
+          setMonsterType={setMonsterType}
+          monsterSize={monsterSize}
+          setMonsterSize={setMonsterSize}
+          onClose={closeFilters}
+        />
+      </aside>
+      <section className='monster-list' aria-label='Monsters'>
+      <div className='monster-loading-status' role='status'>
+        {loadingList ? 'Loading monster list...' :
+          completed < monsterList.length ? `Loading monsters: ${completed} / ${monsterList.length}` : null}
+        {listError && <p>{listError}</p>}
+        {failures.length > 0 && <p>Could not refresh {failures.length} monster(s). Saved data is shown where available.</p>}
+        {(listError || failures.length > 0) &&
+          <button onClick={retryLoading}>Retry</button>}
+      </div>
       {/* <Calculator /> */}
       {list}
-    </section>
+      {!loadingList && completed === monsterList.length && !listError && failures.length === 0 && list.length === 0 &&
+        <h1 className='no-results'>No Results</h1>}
+      </section>
+    </main>
   )
 }

@@ -1,24 +1,78 @@
-.header{
-  background-color: #323b4c;
+.header {
   position: fixed;
   top: 0;
-  width: 100%;
+  z-index: 40;
   display: flex;
   justify-content: space-between;
-  min-height: 80px;
-  color: whitesmoke;
   align-items: center;
-  box-shadow: 1px 1px 4px black;
-  z-index: 10;
+  width: 100%;
+  height: var(--header-height);
+  background: var(--header-bg);
+  color: var(--header-text);
+  border-bottom: 1px solid var(--header-border);
+  box-shadow: 0 2px 8px rgba(39, 36, 58, 0.04);
 }
-.header > div > button{
-  color: inherit;
-  margin: 0 1em;
-  font-weight: 600;
-  font-size: 16px;
+
+.logo-container, .header-btns {
+  display: flex;
+  align-items: center;
 }
-.logo{
+
+.logo {
   height: 70px;
-  filter: invert(20%) sepia(52%) saturate(7119%) hue-rotate(354deg) brightness(97%) contrast(124%);
   margin: 5px;
+  filter: invert(20%) sepia(52%) saturate(7119%) hue-rotate(354deg) brightness(97%) contrast(124%);
+}
+
+.logo-container h1 { font-size: 2rem; white-space: nowrap; }
+.header-short-title { display: none; }
+
+.header-btns { justify-content: center; }
+
+.header-btns button, .header-btns a {
+  border: 0;
+  background: transparent;
+  color: var(--header-text);
+  font-weight: 600;
+  text-decoration: none;
+  margin-right: 20px;
+  text-align: center;
+}
+
+.header-btns button:hover, .header-btns a:hover {
+  color: var(--color-primary);
+}
+
+.header-btns .theme-toggle-btn {
+  position: relative;
+  top: 5px;
+  margin: 5px;
+  padding: 5px 10px;
+}
+.header-btns .log-in-btn, .header-btns .log-out-btn { width: 100px; }
+.header-btns .saved-monsters-btn { width: 150px; }
+.header-btns .return-btn { white-space: nowrap; }
+
+@media (min-width: 1001px) and (max-width: 1250px) {
+  .logo-container h1 { font-size: 2.5vw; }
+}
+
+@media (max-width: 1000px) {
+  .header-full-title { display: none; }
+}
+
+@media (max-width: 760px) {
+  .logo { height: 40px; margin: 4px; }
+  .logo-container h1 { font-size: 1.5rem; }
+  .header-btns { min-width: 0; gap: 4px; }
+  .header-btns button, .header-btns a { font-size: 0.75rem; margin-right: 4px; }
+  .header-btns .theme-toggle-btn { margin: 0; padding: 4px; }
+  .header-btns .log-in-btn, .header-btns .log-out-btn { width: auto; }
+  .header-btns .saved-monsters-btn { width: 78px; }
+  .header-btns .return-btn { white-space: normal; }
+}
+@media (max-width: 400px) {
+  .logo-container h1 { font-size: 18px; }
+  .header-title { display: none; }
+  .header-short-title { display: inline; }
 }

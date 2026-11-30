@@ -1,11 +1,61 @@
-*{
+* {
   box-sizing: border-box;
   margin: 0;
   padding: 0;
-  font-family: Tahoma;
 }
-button{
+
+.App {
+  --color-primary: #8064c8;
+  --color-primary-hover: #6d51b5;
+  --color-accent-subtle: #eae3f8;
+  --color-bg: #eceaf2;
+  --color-surface: #fff;
+  --color-surface-secondary: #efedf4;
+  --color-text-primary: #27243a;
+  --color-text-secondary: #777487;
+  --color-border: #ded9e8;
+  --header-bg: #30283f;
+  --header-text: #fff;
+  --header-border: #453b56;
+  --header-height: 80px;
+  --footer-height: 40px;
+  min-height: 100vh;
+  background: var(--color-bg);
+  color: var(--color-text-primary);
+}
+
+.App[data-theme='dark'] {
+  --color-primary: #bba5f0;
+  --color-primary-hover: #d0bff8;
+  --color-accent-subtle: #382b55;
+  --color-bg: #171725;
+  --color-surface: #222235;
+  --color-surface-secondary: #2c2b40;
+  --color-text-primary: #e5e1ec;
+  --color-text-secondary: #aaa4b8;
+  --color-border: #38374c;
+}
+
+button {
   cursor: pointer;
-  background-color: transparent;
-  border: none;
+  font: inherit;
 }
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.footer {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  width: 100%;
+  height: var(--footer-height);
+  background: rgb(50, 59, 76);
+  color: var(--header-text);
+}
+.footer p { margin-right: 20px; }

@@ -37,15 +37,15 @@ export default function Login(props) {
 
   return (
     <>
-      <button className="close-btn"  onClick={() => props.setShowLogInModal(false)}>X</button>
       <form onSubmit={(event) => handleLogin(event)}>
-        <label htmlFor="e-mail">Your e-mail</label>
+        <label htmlFor="e-mail">Email</label>
         <input 
           id="e-mail"
           type="email"
           name="email"
           required
-          placeholder="e-mail"
+          placeholder="you@example.com"
+          autoComplete="email"
           onChange={handleChange}
           value={user.email}
         />
@@ -56,7 +56,8 @@ export default function Login(props) {
           required 
           type="password"
           name="password"
-          placeholder="password"
+          placeholder="Enter your password"
+          autoComplete="current-password"
           onChange={handleChange}
           value={user.password}
         />

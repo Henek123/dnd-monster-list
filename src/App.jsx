@@ -1,11 +1,22 @@
 import './App.css';
 import React from 'react';
-import './components/styles/MonsterCard.css'
 import Header from './components/Header';
 import Main from './components/Main';
 import { initializeApp } from "firebase/app";
 import { getAuth } from "firebase/auth";
-import { getFirestore, doc, setDoc, getDoc } from "firebase/firestore";
+
+const themeStorageKey = 'dnd-monster-list-theme';
+
+function readTheme() {
+  try {
+    const storedTheme = localStorage.getItem(themeStorageKey);
+    if (storedTheme === 'light' || storedTheme === 'dark') return storedTheme;
+    if (storedTheme !== null) console.warn('Ignoring an invalid saved theme.');
+  } catch (error) {
+    console.warn('Unable to read the saved theme.', error);
+  }
+  return 'light';
+}
 
 function App() {
   const firebaseConfig = {
@@ -26,56 +37,31 @@ function App() {
     
   };
   const [userUID, setUserUID] = React.useState('')
+  const [theme, setTheme] = React.useState(readTheme);
+  React.useEffect(() => {
+    try {
+      localStorage.setItem(themeStorageKey, theme);
+    } catch (error) {
+      console.warn('Unable to save the theme.', error);
+    }
+  }, [theme]);
   // Initialize Firebase
-  const app = initializeApp(firebaseConfig);
+  initializeApp(firebaseConfig);
   const auth = getAuth();
-  const db = getFirestore(app);
-
-  //loading data from firestore
-  React.useEffect(() =>{
-    (async () => {
-      if(userUID){
-        const docRefSaved = doc(db, userUID, "saved-spells");
-        const docRefPrepared = doc(db, userUID, "prepared-spells" );
-        const docSnapSaved = await getDoc(docRefSaved);
-        const docSnapPrepared = await getDoc(docRefPrepared);
-      if (docSnapSaved.exists()) {
-        // setSavedSpells(docSnapSaved.data().spells)
-      }
-      if(docSnapPrepared.exists()){
-        // setPreparedSpells(docSnapPrepared.data().prepared)
-      }
-      }
-    }) ();
-  }, [userUID]);
-
-  //saving data to firestore
-  // React.useEffect(() =>{
-  //   if(userUID){
-  //     const docRef = doc(db, userUID, "saved-spells");
-  //     const data = {spells: savedSpells};
-  //     setDoc(docRef, data)
-  //   }
-
-  // }, [savedSpells]);
-
-  // React.useEffect(() =>{
-  //   if(userUID){
-  //     const docRef = doc(db, userUID, "prepared-spells");
-  //     const data = {prepared: preparedSpells};
-  //     setDoc(docRef, data)
-  //   }
-
-  // }, [preparedSpells]);
 
   return (
-    <div className="App">
+    <div className="App" id="main-container" data-theme={theme}>
       <Header
         auth={auth}
         setUserUID={setUserUID} 
         userUID={userUID}
+        theme={theme}
+        setTheme={setTheme}
       />
       <Main />
+      <footer className="footer">
+        <p>©2023, Built and designed by Artur Bieniek</p>
+      </footer>
     </div>
   );
 }
