@@ -3,6 +3,7 @@ import MonsterCard from './MonsterCard'
 import Filters from './Filters'
 import './styles/Main.css'
 import LoadingScreen from './LoadingScreen'
+import Calculator from './Calculator'
 
 export default function Main() {
 
@@ -68,7 +69,7 @@ export default function Main() {
       setExpirationDate();
     }
   }, [])
-
+  console.log(list)
   //searching by monster name
   React.useEffect(() => {
     if(searchBarInput !== ''){
@@ -90,6 +91,7 @@ export default function Main() {
         setMonsterType={setMonsterType}
         setMonsterSize={setMonsterSize}
       />
+      {/* <Calculator /> */}
       {list}
     </section>
   )

@@ -1,70 +1,40 @@
-# Getting Started with Create React App
+# D&D Monster List
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+## Getting started
 
-## Available Scripts
+Use Node.js 22.22.2 or newer in the 22.x line, 24.15.0 or newer in the
+24.x line, or Node.js 26 or newer. Install dependencies with `npm install`.
 
-In the project directory, you can run:
+The Firebase configuration is read from `.env` variables named
+`REACT_APP_API_KEY`, `REACT_APP_AUTH_DOMAIN`, `REACT_APP_PROJECT_ID`,
+`REACT_APP_STORAGE_BUCKET`, `REACT_APP_MESSAGING_SENDER_ID`,
+`REACT_APP_APP_ID`, and `REACT_APP_MEASUREMENT_ID`. These values are included
+in the browser bundle and must not contain secrets.
 
-### `npm start`
+## Commands
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+- `npm start` starts the Vite development server at http://localhost:3000.
+- `npm test` starts Vitest in watch mode; use `npm run test:run` for one run.
+- `npm run build` creates the production site in `build/`.
+- `npm run deploy` builds locally and publishes `build/` to the `gh-pages` branch.
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+The production build uses `/dnd-monster-list/` as its base path for GitHub
+Pages. Update `base` in `vite.config.mjs` if deploying under a different path.
 
-### `npm test`
+## GitHub Pages deployment
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+1. In GitHub, open **Settings > Secrets and variables > Actions** and add
+   repository secrets using the seven `REACT_APP_` names listed above and
+   their corresponding local `.env` values. The API key, auth domain, project
+   ID, and app ID are required; the other values depend on your Firebase setup.
+2. Under **Settings > Pages**, set the build and deployment source to
+   **GitHub Actions**.
+3. Push to `main` or run **Deploy to GitHub Pages** from the Actions tab. The
+   workflow tests, builds with the repository secrets, and deploys the site.
 
-### `npm run build`
-
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
-
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
-
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
-
-### `npm run eject`
-
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
-
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
-
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
-
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
-
-## Learn More
-
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
-
-To learn React, check out the [React documentation](https://reactjs.org/).
-
-### Code Splitting
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
-
-### Analyzing the Bundle Size
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
-
-### Making a Progressive Web App
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
-
-### Advanced Configuration
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
-
-### Deployment
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
-
-### `npm run build` fails to minify
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+Keep `.env` locally for development; it is ignored by Git. GitHub secrets
+protect values stored in Actions, not values shipped to a browser. Firebase
+client configuration, including its API key, is visible in the built site;
+restrict the key where appropriate and enforce Firebase security rules.
+The local `npm run deploy` command publishes a branch and does not deploy when
+Pages is configured to use GitHub Actions.
